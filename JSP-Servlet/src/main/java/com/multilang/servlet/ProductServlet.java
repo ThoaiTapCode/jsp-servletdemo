@@ -56,6 +56,9 @@ public class ProductServlet extends HttpServlet {
                 case "edit":
                     showEditForm(request, response, languageId);
                     break;
+                case "search":
+                    searchProducts(request, response, languageId);
+                    break;
                 default:
                     listProducts(request, response, languageId);
             }
@@ -356,5 +359,56 @@ public class ProductServlet extends HttpServlet {
             e.printStackTrace();
             response.sendRedirect("products?error=delete_failed");
         }
+    }
+
+    private void searchProducts(HttpServletRequest request, HttpServletResponse response, String languageId)
+            throws ServletException, IOException {
+        
+        String searchTerm = request.getParameter("searchTerm");
+        String categoryIdStr = request.getParameter("categoryId");
+        String minPriceStr = request.getParameter("minPrice");
+        String maxPriceStr = request.getParameter("maxPrice");
+        
+        List<Product> products = new ArrayList<>();
+        List<Language> languages = productDAO.getAllLanguages();
+        List<ProductCategory> categories = productDAO.getAllProductCategoriesWithTranslation(languageId);
+        
+        try {
+            if (searchTerm != null && !searchTerm.trim().isEmpty()) {
+                // Text search
+                products = productDAO.searchProducts(searchTerm.trim(), languageId);
+            } else if (categoryIdStr != null && !categoryIdStr.trim().isEmpty()) {
+                // Category filter
+                int categoryId = Integer.parseInt(categoryIdStr);
+                products = productDAO.searchProductsByCategory(categoryId, languageId);
+            } else if (minPriceStr != null && maxPriceStr != null && 
+                      !minPriceStr.trim().isEmpty() && !maxPriceStr.trim().isEmpty()) {
+                // Price range filter
+                BigDecimal minPrice = new BigDecimal(minPriceStr);
+                BigDecimal maxPrice = new BigDecimal(maxPriceStr);
+                products = productDAO.searchProductsByPriceRange(minPrice, maxPrice, languageId);
+            } else {
+                // No search criteria, show all products
+                products = productDAO.getAllProductsWithTranslation(languageId);
+            }
+        } catch (NumberFormatException e) {
+            request.setAttribute("errorMessage", "Dữ liệu số không hợp lệ!");
+            products = productDAO.getAllProductsWithTranslation(languageId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("errorMessage", "Có lỗi xảy ra khi tìm kiếm: " + e.getMessage());
+            products = productDAO.getAllProductsWithTranslation(languageId);
+        }
+        
+        request.setAttribute("products", products);
+        request.setAttribute("languages", languages);
+        request.setAttribute("categories", categories);
+        request.setAttribute("currentLang", languageId);
+        request.setAttribute("searchTerm", searchTerm);
+        request.setAttribute("selectedCategoryId", categoryIdStr);
+        request.setAttribute("minPrice", minPriceStr);
+        request.setAttribute("maxPrice", maxPriceStr);
+        
+        request.getRequestDispatcher("/WEB-INF/jsp/product-list.jsp").forward(request, response);
     }
 }

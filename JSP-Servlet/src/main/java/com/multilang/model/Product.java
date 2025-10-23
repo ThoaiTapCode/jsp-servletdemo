@@ -23,6 +23,14 @@ public class Product {
         this.productCategory = productCategory;
     }
 
+    public Product(int productId, BigDecimal price, BigDecimal weight, int productCategoryId) {
+        this.productId = productId;
+        this.price = price;
+        this.weight = weight;
+        this.productCategory = new ProductCategory();
+        this.productCategory.setProductCategoryId(productCategoryId);
+    }
+
     // Getters and Setters
     public int getProductId() {
         return productId;

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống quản lý sản phẩm đa ngôn ngữ - Standalone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            color: white;
+        }
+        .product-card {
+            transition: transform 0.3s ease;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .price-tag {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+        .category-badge {
+            background: linear-gradient(45deg, #4834d4, #686de0);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+        }
+        .language-btn {
+            margin: 2px;
+            border-radius: 20px;
+        }
+        .search-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section" id="hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="badge bg-success mb-3 p-3">
+                        <i class="fas fa-rocket me-2"></i>Chạy ngay - Không cần Server!
+                    </div>
+                    <h1 class="display-3 fw-bold mb-4">
+                        <i class="fas fa-globe me-3"></i>
+                        <span id="heroTitle">Hệ thống quản lý sản phẩm đa ngôn ngữ</span>
+                    </h1>
+                    <p class="lead mb-5" id="heroDesc">
+                        Quản lý sản phẩm với hỗ trợ đa ngôn ngữ. Dễ dàng thêm, sửa, xóa và xem chi tiết sản phẩm bằng các ngôn ngữ khác nhau. 
+                        <strong>Chạy ngay trong trình duyệt!</strong>
+                    </p>
+                    <div class="d-grid gap-3 d-md-flex">
+                        <button onclick="showProducts()" class="btn btn-warning btn-lg">
+                            <i class="fas fa-rocket me-2"></i><span id="btnStart">Bắt đầu ngay</span>
+                        </button>
+                        <button onclick="showLanguages()" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-language me-2"></i><span id="btnLang">Chọn ngôn ngữ</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <i class="fas fa-boxes" style="font-size: 15rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Selection -->
+    <div class="container-fluid py-4 d-none" id="languageSection">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h3 class="mb-4"><i class="fas fa-language me-2"></i>Chọn ngôn ngữ / Select Language</h3>
+                        <div class="row">
+                            <div class="col-md-2 mb-3">
+                                <button onclick="changeLanguage('vi')" class="btn btn-outline-primary language-btn w-100">
+                                    🇻🇳<br>Tiếng Việt
+                                </button>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <button onclick="changeLanguage('en')" class="btn btn-outline-primary language-btn w-100">
+                                    🇺🇸<br>English
+                                </button>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <button onclick="changeLanguage('fr')" class="btn btn-outline-primary language-btn w-100">
+                                    🇫🇷<br>Français
+                                </button>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <button onclick="changeLanguage('de')" class="btn btn-outline-primary language-btn w-100">
+                                    🇩🇪<br>Deutsch
+                                </button>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <button onclick="changeLanguage('ja')" class="btn btn-outline-primary language-btn w-100">
+                                    🇯🇵<br>日本語
+                                </button>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <button onclick="changeLanguage('es')" class="btn btn-outline-primary language-btn w-100">
+                                    🇪🇸<br>Español
+                                </button>
+                            </div>
+                        </div>
+                        <button onclick="showProducts()" class="btn btn-success mt-3">
+                            <i class="fas fa-check me-2"></i>Tiếp tục
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Section -->
+    <div class="container-fluid py-4 d-none" id="productsSection">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="display-4 fw-bold text-primary">
+                            <i class="fas fa-boxes me-3"></i>
+                            <span id="productTitle">Danh sách sản phẩm</span>
+                        </h1>
+                        <p class="lead text-muted" id="productSubtitle">Quản lý sản phẩm với hỗ trợ đa ngôn ngữ</p>
+                    </div>
+                    <div>
+                        <button onclick="showLanguages()" class="btn btn-outline-primary me-2">
+                            <i class="fas fa-language me-2"></i><span id="currentLangDisplay">Tiếng Việt</span>
+                        </button>
+                        <button onclick="showAddForm()" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i><span id="btnAdd">Thêm sản phẩm</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <h5 class="mb-3"><i class="fas fa-search me-2"></i><span id="searchTitle">Tìm kiếm sản phẩm</span></h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Nhập từ khóa tìm kiếm...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">Tất cả danh mục</option>
+                        <option value="1">Điện tử</option>
+                        <option value="2">Quần áo</option>
+                        <option value="3">Dịch vụ số</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control" id="minPrice" placeholder="Giá từ">
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control" id="maxPrice" placeholder="Giá đến">
+                </div>
+                <div class="col-md-1">
+                    <button onclick="searchProducts()" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="row" id="productsGrid">
+            <!-- Products will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Thêm sản phẩm mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <input type="hidden" id="productId">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Giá (VNĐ):</label>
+                                <input type="number" class="form-control" id="productPrice" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Trọng lượng (kg):</label>
+                                <input type="number" class="form-control" id="productWeight" step="0.01">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Danh mục:</label>
+                            <select class="form-select" id="productCategory" required>
+                                <option value="1">Điện tử</option>
+                                <option value="2">Quần áo</option>
+                                <option value="3">Dịch vụ số</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên sản phẩm (Tiếng Việt):</label>
+                            <input type="text" class="form-control" id="productName_vi" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả (Tiếng Việt):</label>
+                            <textarea class="form-control" id="productDesc_vi" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên sản phẩm (English):</label>
+                            <input type="text" class="form-control" id="productName_en">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả (English):</label>
+                            <textarea class="form-control" id="productDesc_en" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" onclick="saveProduct()" class="btn btn-primary">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Mock data
+        let currentLang = 'vi';
+        let products = [
+            {
+                id: 1,
+                price: 599.99,
+                weight: 1.25,
+                categoryId: 1,
+                translations: {
+                    vi: { name: 'Smartphone ABC', desc: 'Điện thoại thông minh cao cấp' },
+                    en: { name: 'ABC Smartphone', desc: 'Premium smartphone device' },
+                    fr: { name: 'Smartphone ABC', desc: 'Appareil smartphone premium' },
+                    de: { name: 'ABC Smartphone', desc: 'Premium-Smartphone-Gerät' },
+                    ja: { name: 'ABCスマートフォン', desc: 'プレミアムスマートフォン' },
+                    es: { name: 'Smartphone ABC', desc: 'Dispositivo smartphone premium' }
+                }
+            },
+            {
+                id: 2,
+                price: 29.99,
+                weight: 0.20,
+                categoryId: 2,
+                translations: {
+                    vi: { name: 'Áo thun cotton', desc: 'Áo thun chất lượng cao' },
+                    en: { name: 'Cotton T-shirt', desc: 'High quality cotton t-shirt' },
+                    fr: { name: 'T-shirt en coton', desc: 'T-shirt en coton de haute qualité' },
+                    de: { name: 'Baumwoll-T-Shirt', desc: 'Hochwertiges Baumwoll-T-Shirt' },
+                    ja: { name: 'コットンTシャツ', desc: '高品質コットンTシャツ' },
+                    es: { name: 'Camiseta de algodón', desc: 'Camiseta de algodón de alta calidad' }
+                }
+            },
+            {
+                id: 3,
+                price: 99.99,
+                weight: null,
+                categoryId: 3,
+                translations: {
+                    vi: { name: 'Gói phần mềm Pro', desc: 'Gói phần mềm chuyên nghiệp' },
+                    en: { name: 'Pro Software Package', desc: 'Professional software package' },
+                    fr: { name: 'Package logiciel Pro', desc: 'Package logiciel professionnel' },
+                    de: { name: 'Pro Software-Paket', desc: 'Professionelles Software-Paket' },
+                    ja: { name: 'Proソフトウェアパッケージ', desc: 'プロフェッショナルソフトウェア' },
+                    es: { name: 'Paquete de Software Pro', desc: 'Paquete de software profesional' }
+                }
+            },
+            {
+                id: 4,
+                price: 199.99,
+                weight: 0.50,
+                categoryId: 1,
+                translations: {
+                    vi: { name: 'Laptop Gaming', desc: 'Laptop chơi game hiệu năng cao' },
+                    en: { name: 'Gaming Laptop', desc: 'High performance gaming laptop' },
+                    fr: { name: 'Ordinateur portable Gaming', desc: 'Ordinateur portable gaming haute performance' },
+                    de: { name: 'Gaming Laptop', desc: 'Hochleistungs-Gaming-Laptop' },
+                    ja: { name: 'ゲーミングノートPC', desc: '高性能ゲーミングノートPC' },
+                    es: { name: 'Laptop Gaming', desc: 'Laptop gaming de alto rendimiento' }
+                }
+            },
+            {
+                id: 5,
+                price: 49.99,
+                weight: 0.30,
+                categoryId: 2,
+                translations: {
+                    vi: { name: 'Quần jean', desc: 'Quần jean thời trang' },
+                    en: { name: 'Jeans', desc: 'Fashion jeans' },
+                    fr: { name: 'Jean', desc: 'Jean à la mode' },
+                    de: { name: 'Jeans', desc: 'Mode-Jeans' },
+                    ja: { name: 'ジーンズ', desc: 'ファッションジーンズ' },
+                    es: { name: 'Vaqueros', desc: 'Vaqueros de moda' }
+                }
+            }
+        ];
+
+        const categories = {
+            vi: { 1: 'Điện tử', 2: 'Quần áo', 3: 'Dịch vụ số' },
+            en: { 1: 'Electronics', 2: 'Clothing', 3: 'Digital Service' },
+            fr: { 1: 'Électronique', 2: 'Vêtements', 3: 'Service numérique' },
+            de: { 1: 'Elektronik', 2: 'Kleidung', 3: 'Digitaler Service' },
+            ja: { 1: '電子機器', 2: '衣類', 3: 'デジタルサービス' },
+            es: { 1: 'Electrónicos', 2: 'Ropa', 3: 'Servicio Digital' }
+        };
+
+        const translations = {
+            vi: {
+                heroTitle: 'Hệ thống quản lý sản phẩm đa ngôn ngữ',
+                heroDesc: 'Quản lý sản phẩm với hỗ trợ đa ngôn ngữ. Dễ dàng thêm, sửa, xóa và xem chi tiết sản phẩm bằng các ngôn ngữ khác nhau. Chạy ngay trong trình duyệt!',
+                btnStart: 'Bắt đầu ngay',
+                btnLang: 'Chọn ngôn ngữ',
+                productTitle: 'Danh sách sản phẩm',
+                productSubtitle: 'Quản lý sản phẩm với hỗ trợ đa ngôn ngữ',
+                btnAdd: 'Thêm sản phẩm',
+                searchTitle: 'Tìm kiếm sản phẩm'
+            },
+            en: {
+                heroTitle: 'Multi-Language Product Management System',
+                heroDesc: 'Manage products with multi-language support. Easy to add, edit, delete and view product details in different languages. Run directly in browser!',
+                btnStart: 'Get Started',
+                btnLang: 'Choose Language',
+                productTitle: 'Product List',
+                productSubtitle: 'Manage products with multi-language support',
+                btnAdd: 'Add Product',
+                searchTitle: 'Search Products'
+            },
+            es: {
+                heroTitle: 'Sistema de Gestión de Productos Multi-Idioma',
+                heroDesc: 'Gestiona productos con soporte multi-idioma. Fácil añadir, editar, eliminar y ver detalles de productos en diferentes idiomas. ¡Ejecuta directamente en el navegador!',
+                btnStart: 'Empezar',
+                btnLang: 'Elegir Idioma',
+                productTitle: 'Lista de Productos',
+                productSubtitle: 'Gestionar productos con soporte multi-idioma',
+                btnAdd: 'Añadir Producto',
+                searchTitle: 'Buscar Productos'
+            }
+        };
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            updateUI();
+        }
+
+        function updateUI() {
+            const t = translations[currentLang] || translations['vi'];
+            document.getElementById('heroTitle').textContent = t.heroTitle;
+            document.getElementById('heroDesc').textContent = t.heroDesc;
+            document.getElementById('btnStart').textContent = t.btnStart;
+            document.getElementById('btnLang').textContent = t.btnLang;
+            document.getElementById('productTitle').textContent = t.productTitle;
+            document.getElementById('productSubtitle').textContent = t.productSubtitle;
+            document.getElementById('btnAdd').textContent = t.btnAdd;
+            document.getElementById('searchTitle').textContent = t.searchTitle;
+            
+            const langNames = {
+                vi: 'Tiếng Việt', en: 'English', fr: 'Français',
+                de: 'Deutsch', ja: '日本語', es: 'Español'
+            };
+            document.getElementById('currentLangDisplay').textContent = langNames[currentLang];
+            
+            if (document.getElementById('productsSection').classList.contains('d-none') === false) {
+                loadProducts();
+            }
+        }
+
+        function showLanguages() {
+            document.getElementById('hero').classList.add('d-none');
+            document.getElementById('productsSection').classList.add('d-none');
+            document.getElementById('languageSection').classList.remove('d-none');
+        }
+
+        function showProducts() {
+            document.getElementById('hero').classList.add('d-none');
+            document.getElementById('languageSection').classList.add('d-none');
+            document.getElementById('productsSection').classList.remove('d-none');
+            loadProducts();
+        }
+
+        function loadProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            products.forEach(product => {
+                const translation = product.translations[currentLang] || product.translations['vi'];
+                const categoryName = categories[currentLang][product.categoryId];
+                const canShip = product.categoryId !== 3;
+                
+                const card = `
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card product-card h-100">
+                            <div class="card-header bg-transparent d-flex justify-content-between">
+                                <span class="category-badge">${categoryName}</span>
+                                <span class="badge ${canShip ? 'bg-success' : 'bg-danger'}">
+                                    ${canShip ? 'Có thể giao' : 'Không giao'}
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">${translation.name}</h5>
+                                <p class="card-text">${translation.desc}</p>
+                                <div class="text-center mb-3">
+                                    <span class="price-tag">${product.price.toLocaleString()} VNĐ</span>
+                                </div>
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <small class="text-muted">ID: #${product.id}</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">${product.weight ? product.weight + ' kg' : 'N/A'}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-grid gap-2 d-md-block text-center">
+                                    <button onclick="editProduct(${product.id})" class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </button>
+                                    <button onclick="deleteProduct(${product.id})" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        function searchProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+            
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            const filteredProducts = products.filter(product => {
+                const translation = product.translations[currentLang] || product.translations['vi'];
+                const matchesSearch = !searchTerm || 
+                    translation.name.toLowerCase().includes(searchTerm) ||
+                    translation.desc.toLowerCase().includes(searchTerm);
+                const matchesCategory = !categoryFilter || product.categoryId == categoryFilter;
+                const matchesPrice = product.price >= minPrice && product.price <= maxPrice;
+                
+                return matchesSearch && matchesCategory && matchesPrice;
+            });
+            
+            filteredProducts.forEach(product => {
+                const translation = product.translations[currentLang] || product.translations['vi'];
+                const categoryName = categories[currentLang][product.categoryId];
+                const canShip = product.categoryId !== 3;
+                
+                const card = `
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card product-card h-100">
+                            <div class="card-header bg-transparent d-flex justify-content-between">
+                                <span class="category-badge">${categoryName}</span>
+                                <span class="badge ${canShip ? 'bg-success' : 'bg-danger'}">
+                                    ${canShip ? 'Có thể giao' : 'Không giao'}
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">${translation.name}</h5>
+                                <p class="card-text">${translation.desc}</p>
+                                <div class="text-center mb-3">
+                                    <span class="price-tag">${product.price.toLocaleString()} VNĐ</span>
+                                </div>
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <small class="text-muted">ID: #${product.id}</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">${product.weight ? product.weight + ' kg' : 'N/A'}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-grid gap-2 d-md-block text-center">
+                                    <button onclick="editProduct(${product.id})" class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </button>
+                                    <button onclick="deleteProduct(${product.id})" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+            
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = '<div class="col-12 text-center py-5"><h3>Không tìm thấy sản phẩm nào</h3></div>';
+            }
+        }
+
+        function showAddForm() {
+            document.getElementById('modalTitle').textContent = 'Thêm sản phẩm mới';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            new bootstrap.Modal(document.getElementById('productModal')).show();
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                document.getElementById('modalTitle').textContent = 'Sửa sản phẩm';
+                document.getElementById('productId').value = product.id;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productWeight').value = product.weight || '';
+                document.getElementById('productCategory').value = product.categoryId;
+                document.getElementById('productName_vi').value = product.translations.vi.name;
+                document.getElementById('productDesc_vi').value = product.translations.vi.desc;
+                document.getElementById('productName_en').value = product.translations.en.name;
+                document.getElementById('productDesc_en').value = product.translations.en.desc;
+                new bootstrap.Modal(document.getElementById('productModal')).show();
+            }
+        }
+
+        function saveProduct() {
+            const id = document.getElementById('productId').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const weight = parseFloat(document.getElementById('productWeight').value) || null;
+            const categoryId = parseInt(document.getElementById('productCategory').value);
+            const nameVi = document.getElementById('productName_vi').value;
+            const descVi = document.getElementById('productDesc_vi').value;
+            const nameEn = document.getElementById('productName_en').value;
+            const descEn = document.getElementById('productDesc_en').value;
+            
+            if (id) {
+                // Edit existing product
+                const product = products.find(p => p.id === parseInt(id));
+                if (product) {
+                    product.price = price;
+                    product.weight = weight;
+                    product.categoryId = categoryId;
+                    product.translations.vi.name = nameVi;
+                    product.translations.vi.desc = descVi;
+                    if (nameEn) product.translations.en.name = nameEn;
+                    if (descEn) product.translations.en.desc = descEn;
+                }
+            } else {
+                // Add new product
+                const newId = Math.max(...products.map(p => p.id)) + 1;
+                const newProduct = {
+                    id: newId,
+                    price: price,
+                    weight: weight,
+                    categoryId: categoryId,
+                    translations: {
+                        vi: { name: nameVi, desc: descVi },
+                        en: { name: nameEn || nameVi, desc: descEn || descVi },
+                        fr: { name: nameVi, desc: descVi },
+                        de: { name: nameVi, desc: descVi },
+                        ja: { name: nameVi, desc: descVi },
+                        es: { name: nameVi, desc: descVi }
+                    }
+                };
+                products.push(newProduct);
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+            loadProducts();
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
+                products = products.filter(p => p.id !== id);
+                loadProducts();
+            }
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>

@@ -70,7 +70,7 @@
                         <p class="lead text-muted"><fmt:message key="product.list.subtitle"/></p>
                     </div>
                     <div>
-                        <a href="products?action=add" class="btn btn-success btn-lg">
+                        <a href="mock-products?action=add" class="btn btn-success btn-lg">
                             <i class="fas fa-plus me-2"></i><fmt:message key="product.add"/>
                         </a>
                     </div>
@@ -88,12 +88,81 @@
                         </h5>
                         <div class="btn-group" role="group">
                             <c:forEach var="lang" items="${languages}">
-                                <a href="products?lang=${lang.languageId}" 
+                                <a href="mock-products?lang=${lang.languageId}" 
                                    class="btn ${currentLang == lang.languageId ? 'btn-light' : 'btn-outline-light'} btn-sm">
                                     ${lang.language}
                                 </a>
                             </c:forEach>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-search me-2 text-primary"></i>Tìm kiếm và lọc sản phẩm
+                        </h5>
+                        <form method="GET" action="mock-products">
+                            <input type="hidden" name="action" value="search">
+                            <input type="hidden" name="lang" value="${currentLang}">
+                            
+                            <div class="row g-3">
+                                <!-- Text Search -->
+                                <div class="col-md-4">
+                                    <label for="searchTerm" class="form-label">Tìm kiếm theo tên/mô tả:</label>
+                                    <input type="text" class="form-control" id="searchTerm" name="searchTerm" 
+                                           value="${searchTerm}" placeholder="Nhập từ khóa tìm kiếm...">
+                                </div>
+                                
+                                <!-- Category Filter -->
+                                <div class="col-md-3">
+                                    <label for="categoryId" class="form-label">Lọc theo danh mục:</label>
+                                    <select class="form-select" id="categoryId" name="categoryId">
+                                        <option value="">Tất cả danh mục</option>
+                                        <c:forEach var="category" items="${categories}">
+                                            <option value="${category.productCategoryId}" 
+                                                    ${selectedCategoryId == category.productCategoryId ? 'selected' : ''}>
+                                                ${category.categoryName}
+                                            </option>
+                                        </c:forEach>
+                                    </select>
+                                </div>
+                                
+                                <!-- Price Range -->
+                                <div class="col-md-2">
+                                    <label for="minPrice" class="form-label">Giá từ:</label>
+                                    <input type="number" class="form-control" id="minPrice" name="minPrice" 
+                                           value="${minPrice}" placeholder="0" step="0.01">
+                                </div>
+                                
+                                <div class="col-md-2">
+                                    <label for="maxPrice" class="form-label">Giá đến:</label>
+                                    <input type="number" class="form-control" id="maxPrice" name="maxPrice" 
+                                           value="${maxPrice}" placeholder="999999" step="0.01">
+                                </div>
+                                
+                                <!-- Search Button -->
+                                <div class="col-md-1">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <a href="mock-products?lang=${currentLang}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-refresh me-1"></i>Xóa bộ lọc
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -206,11 +275,11 @@
                         
                         <div class="card-footer bg-transparent border-0">
                             <div class="d-grid gap-2 d-md-block text-center">
-                                <a href="products?action=detail&id=${product.productId}&lang=${currentLang}" 
+                                <a href="mock-products?action=detail&id=${product.productId}&lang=${currentLang}" 
                                    class="btn btn-primary btn-sm">
                                     <i class="fas fa-eye me-1"></i><fmt:message key="product.detail"/>
                                 </a>
-                                <a href="products?action=edit&id=${product.productId}" 
+                                <a href="mock-products?action=edit&id=${product.productId}" 
                                    class="btn btn-warning btn-sm">
                                     <i class="fas fa-edit me-1"></i><fmt:message key="edit"/>
                                 </a>
@@ -231,7 +300,7 @@
                     <i class="fas fa-box-open fa-5x text-muted mb-3"></i>
                     <h3 class="text-muted"><fmt:message key="noProducts.title"/></h3>
                     <p class="text-muted"><fmt:message key="noProducts.subtitle"/></p>
-                    <a href="products?action=add" class="btn btn-primary btn-lg">
+                    <a href="mock-products?action=add" class="btn btn-primary btn-lg">
                         <i class="fas fa-plus me-2"></i><fmt:message key="addFirstProduct"/>
                     </a>
                 </div>
@@ -247,7 +316,7 @@
             if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
                 var form = document.createElement('form');
                 form.method = 'POST';
-                form.action = 'products';
+                form.action = 'mock-products';
                 
                 var actionInput = document.createElement('input');
                 actionInput.type = 'hidden';

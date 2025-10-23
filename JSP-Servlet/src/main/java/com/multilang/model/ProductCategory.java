@@ -14,6 +14,11 @@ public class ProductCategory {
         this.categoryName = categoryName;
     }
 
+    public ProductCategory(int productCategoryId, boolean canBeShipped) {
+        this.productCategoryId = productCategoryId;
+        this.canBeShipped = canBeShipped;
+    }
+
     // Getters and Setters
     public int getProductCategoryId() {
         return productCategoryId;
